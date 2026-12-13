@@ -12,12 +12,10 @@ monolayer and multilayer networks. The package is inspired by analysis of
 ecological networks but is suitable for other areas of research as well.
 }
 \details{
-We use Infomap as a stand-alone file. Future versions will integrate Infomap
-directly into R. Complete instructions on how to download, install and use
-Infomap can be found in
-\href{https://www.mapequation.org}{https://www.mapequation.org}. The best
-practice is to compile Infomap under the file name Infomap and place it in the
-same working folder in which the R code is run. See details in \href{https://ecological-complexity-lab.github.io/infomap_ecology_package/installation}{https://ecological-complexity-lab.github.io/infomap_ecology_package/installation}
+Infomap is run through the official \code{infomap} R package. The standalone
+executable backend is no longer supported. Version 3.0.0 introduced a breaking
+change to the execution API and options; users who need the previous standalone
+workflow can install version 2.0.3 from the GitHub tag \code{v2.0.3}.
 
 The package also includes several data sets of ecological networks.
 

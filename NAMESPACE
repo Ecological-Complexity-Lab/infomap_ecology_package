@@ -11,11 +11,17 @@ export(plot_signif)
 export(run_infomap_monolayer)
 export(run_infomap_multilayer)
 export(shuffle_infomap)
-importFrom(dplyr,left_join)
-importFrom(dplyr,select)
+importFrom(dplyr,
+  left_join,
+  select
+)
 importFrom(igraph,graph.incidence)
-importFrom(magrittr,'%<>%')
-importFrom(magrittr,'%>%')
+importFrom(magrittr,
+  "%<>%",
+  "%>%"
+)
 importFrom(stats,simulate)
-importFrom(vegan,commsim)
-importFrom(vegan,nullmodel)
+importFrom(vegan,
+  commsim,
+  nullmodel
+)

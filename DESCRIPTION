@@ -1,9 +1,9 @@
 Package: infomapecology
 Type: Package
 Title: Community Detection using Infomap, Inspired by Ecological Networks
-Version: 2.0.3
+Version: 3.0.0
 URL: https://github.com/Ecological-Complexity-Lab/infomap_ecology_package
-Date: 2025-12-18
+Date: 2026-12-18
 Author: Shai Pilosof <pilos@post.bgu.ac.il>
 Maintainer: Geut Galai <geutg@post.bgu.ac.il>, Shai Pilosof <pilos@post.bgu.ac.il>
 BugReports: https://github.com/Ecological-Complexity-Lab/infomap_ecology_package/issues
@@ -13,7 +13,6 @@ Encoding: UTF-8
 LazyData: true
 Depends:
   R (>= 4.1.0),
-  attempt,
   cowplot,
   ggalluvial,
   magrittr,
@@ -27,7 +26,9 @@ Depends:
   igraph,
   vegan,
   emln
+Imports:
+  infomap (>= 2.10.1)
 Suggests:
   bipartite
-RoxygenNote: 7.3.2
-Comment: Some functions are wrappers for the standalone file Infomap (independently installed) and their examples are set to "dontrun". Compatible only with Infomap version >=2.0.0.
+Comment: Infomap is run through the official infomap R package; the standalone executable backend is not supported in version 3.0.0 and later. Using the infomap R package allows support only for Infomap version 2.10.0 and above.
+Config/roxygen2/version: 8.1.2

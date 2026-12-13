@@ -1,0 +1,43 @@
+.infomapecology_standalone_message <- function() {
+  paste0(
+    "The standalone Infomap backend is no longer supported in infomapecology ",
+    "3.0.0. To continue using it, install infomapecology 2.0.3 with ",
+    "remotes::install_github('Ecological-Complexity-Lab/infomap_ecology_package', ",
+    "ref = 'v2.0.3'). See the package migration notes."
+  )
+}
+
+.reject_standalone_arguments <- function(arguments) {
+  legacy <- intersect(
+    names(arguments),
+    c("infomap_executable", "run_standalone", "remove_auxilary_files",
+      "remove_auxiliary_files")
+  )
+  if (length(legacy)) {
+    stop(.infomapecology_standalone_message(), call. = FALSE)
+  }
+}
+
+.new_infomap_run <- function(options) {
+  options <- options[!vapply(options, is.null, logical(1))]
+  do.call(infomap::Infomap, options)
+}
+
+.merge_infomap_options <- function(defaults, overrides) {
+  options <- c(defaults, overrides)
+  options[!duplicated(names(options), fromLast=TRUE)]
+}
+
+.run_infomap_links <- function(edges, options, node_names = NULL) {
+  infomap <- .new_infomap_run(options)
+  infomap$add_links(edges)
+  if (!is.null(node_names)) {
+    infomap$set_names(node_names)
+  }
+  infomap$run()
+  infomap
+}
+
+.infomap_call_description <- function() {
+  paste0("infomap R package ", as.character(utils::packageVersion("infomap")))
+}

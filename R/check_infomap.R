@@ -1,22 +1,24 @@
-#' Check if Infomap's standalone file is installed.
+#' Check if the Infomap R package is installed.
 #'
-#' Attempts to run Infomap via the \code{system} command to make sure it works propoerly.
+#' Checks whether the official \code{infomap} R package is available.
 #'
-#' @return FALSE and an error if Infomap is not installed correctly. TRUE (and version number) if it is.
+#' @param ... Deprecated standalone executable arguments. Supplying them gives
+#'   migration instructions.
+#' @return TRUE when the \code{infomap} R package is available; otherwise FALSE.
 #'
-#' @examples 
+#' @examples
 #' check_infomap()
-#' 
-#' @param x The name of the Infomap executable file.
-#' @details For now, this package depends on Infomap's stand-alone version. Futre versions or another package will incorporate Infomap directly into R.
+#'
+#' @details The \code{x} executable-path argument from versions before 3.0.0 is
+#'   no longer supported. was used when stanalone Infomap was used. 
+#'   The \code{infomap} R package is now the only supported interface to Infomap in R. 
+#'   If you wish to use the standalone Infomap executable, please migrate to the \code{infomap} R package, 
+#'   or use the last version of \code{infomapecology} that supported the standalone executable (v2.0.3).
 #'
 #' @export
 
-check_infomap <- function(x='./Infomap'){
-    out <- attempt(system(paste(x,'-V',sep=' ')), msg = 'Infomap not installed correctly. See www.mapequation.org for instructions on how to install.')
-    if (out==0) {
-      return(T)
-    } else {
-      return(F)
-    }
+check_infomap <- function(...) {
+  arguments <- list(...)
+  if (length(arguments)) stop(.infomapecology_standalone_message(), call. = FALSE)
+  requireNamespace('infomap', quietly=TRUE)
 }

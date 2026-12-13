@@ -2,21 +2,23 @@
 % Please edit documentation in R/check_infomap.R
 \name{check_infomap}
 \alias{check_infomap}
-\title{Check if Infomap's standalone file is installed.}
+\title{Check if the Infomap R package is installed.}
 \usage{
-check_infomap(x = "./Infomap")
+check_infomap(...)
 }
 \arguments{
-\item{x}{The name of the Infomap executable file.}
+\item{...}{Deprecated standalone executable arguments. Supplying them gives
+migration instructions.}
 }
 \value{
-FALSE and an error if Infomap is not installed correctly. TRUE (and version number) if it is.
+TRUE when the \code{infomap} R package is available; otherwise FALSE.
 }
 \description{
-Attempts to run Infomap via the \code{system} command to make sure it works propoerly.
+Checks whether the official \code{infomap} R package is available.
 }
 \details{
-For now, this package depends on Infomap's stand-alone version. Futre versions or another package will incorporate Infomap directly into R.
+The \code{x} executable-path argument from versions before 3.0.0 is
+  no longer supported.
 }
 \examples{
 check_infomap()

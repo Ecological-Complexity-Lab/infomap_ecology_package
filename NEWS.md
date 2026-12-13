@@ -1,5 +1,20 @@
 # *News*
 
+# infomap_ecology_package 3.0.0 (2026-12-18)
+
+## Changes
+* Run Infomap through the official `infomap` R package; installing a separate standalone Infomap executable is no longer required (or supported).
+* **Breaking change:** The Infomap execution API and options changed. The `infomap_executable`, `run_standalone`, and auxiliary-file workflow are no longer supported. Results may differ from earlier versions because the backend and Infomap version changed. This version only supports Infomap version 2.10.0 and above.
+* To continue using the standalone backend, install the last standalone-backing release:
+
+	```r
+	install.packages("remotes")
+	remotes::install_github(
+		"Ecological-Complexity-Lab/infomap_ecology_package",
+		ref = "v2.0.3"
+	)
+	```
+
 # infomap_ecology_package 2.0.3 (2025-12-18)
 
 ## Bug Fixes

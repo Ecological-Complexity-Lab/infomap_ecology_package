@@ -9,3 +9,5 @@ src/*.dll
 .DS_Store
 Infomap
 Infomap.zip
+.positai
+.Rproj.user/shared/notebooks/paths
