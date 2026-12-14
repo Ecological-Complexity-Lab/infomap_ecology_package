@@ -34,7 +34,7 @@ Takes a monolayer object and returns a link list and a tibble with nodes.
 Used internally by \code{run_infomap_monolayer}, but also useful for writing the link list to a file.
 }
 \examples{
-network_object <- create_monolayer_network(bipartite::memmott1999,
+network_object <- create_monolayer_network(as.matrix(bipartite::memmott1999),
  bipartite = TRUE, directed = FALSE, group_names = c('A','P'))
  
 x <- create_infomap_linklist(network_object, make_directed = FALSE, 
