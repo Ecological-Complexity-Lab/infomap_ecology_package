@@ -114,9 +114,9 @@ run_infomap_multilayer <- function(M,
   edges <- M$extended_ids[, c('layer_from', 'node_from', 'layer_to', 'node_to', 'weight')]
   edges[] <- lapply(edges, as.numeric)
   options <- .merge_infomap_options(
-    list(silent=silent, num_trials=trials, two_level=TRUE,
-         seed=seed, flow_model=flow_model), dots
-  )
+                          list(silent=silent, num_trials=trials, two_level=TRUE,
+                               seed=seed, flow_model=flow_model), 
+                          dots)
   if (relax) {
     options <- .merge_infomap_options(
       options,
