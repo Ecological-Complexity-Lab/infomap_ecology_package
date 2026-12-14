@@ -4,9 +4,6 @@
 \name{siberia_nodes}
 \alias{siberia_nodes}
 \title{Host-parasite temporal multilayer network: nodes}
-\format{
-An object of class \code{matrix} (inherits from \code{array}) with 3 rows and 4 columns.
-}
 \source{
 Simulated data for illustration purposes.
 }
@@ -64,4 +61,3 @@ Pilosof S, Fortuna MA, Vinarski MV, Korallo-Vinarskaya NP, Krasnov BR. Temporal 
 
 Pilosof S, Porter MA, Pascual M, Kéfi S. The multilayer nature of ecological networks. Nature Ecology & Evolution. 2017;1: 0101.
 }
-\keyword{datasets}
