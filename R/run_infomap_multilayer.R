@@ -21,6 +21,8 @@
 #' @param multilayer_relax_limit_down Number of neighboring layers with lower id
 #'   to relax to. If negative, relax to any layer. Useful for temporal networks.
 #' @param temporal_network Is this a temporal network? See details.
+#' @param return_web_input If TRUE, include the Infomap web tool arguments and
+#'   network input in the result. Defaults to FALSE.
 #' @param ... additional Infomap arguments as detailed in
 #'   \code{infomap::Infomap()} documentation or \code{infomap::infomap_options()}.
 #'
@@ -56,7 +58,26 @@
 #'   before 3.0.0 are no longer supported. To continue using that workflow,
 #'   install package version 2.0.3 (GitHub tag \code{v2.0.3}).
 #'
-#' @return An object of class \code{infomap_multilayer}
+#' @return An object of class \code{infomap_multilayer}, containing:
+#'   \itemize{
+#'   \item \code{call}: Reconstructed standalone command; it was not executed
+#'   by this function.
+#'   \item \code{L}: Map equation codelength of the network.
+#'   \item \code{m}: Maximum module ID among the returned positive-flow state
+#'   nodes. This can differ from the number of distinct IDs if IDs have gaps.
+#'   \item \code{modules}: Node and layer IDs, module assignments, flow and
+#'   available node metadata for state nodes with positive flow. Module IDs can
+#'   be renamed in temporal order when \code{temporal_network=TRUE}.
+#'   \item \code{infomap_ver}: Description and version of the \code{infomap} R package.
+#'   \item \code{call_args}: Infomap options for the web tool; included only
+#'   when \code{return_web_input=TRUE}.
+#'   \item \code{infomap_input}: Multilayer input file lines; included only
+#'   when \code{return_web_input=TRUE}.
+#'   }
+#'   To use the command or web tool, request web input and write it with
+#'   \code{writeLines(result$infomap_input, 'infomap_multilayer.txt')}. Options
+#'   referencing other files require those files separately. Matching Infomap
+#'   versions and settings are needed for comparable results.
 #'
 #' @seealso \code{create_multilayer_object, multilayer, infomap_multilayer}
 #'
@@ -84,6 +105,7 @@ run_infomap_multilayer <- function(M,
                                    multilayer_relax_limit_up=NULL,
                                    multilayer_relax_limit_down=NULL,
                                    temporal_network=FALSE,
+                                   return_web_input=FALSE,
                                    ...){
   dots <- list(...)
   .reject_standalone_arguments(dots)
@@ -149,8 +171,27 @@ run_infomap_multilayer <- function(M,
 
   if (!nrow(modules)) stop('Infomap returned no multilayer nodes with positive flow.')
   message('Partitioned into ', max(modules$module), ' modules.')
-  out <- list(call=.infomap_call_description(), L=fit$codelength,
-              m=max(modules$module), modules=modules)
+  call_args <- .infomap_arguments(options)
+  out <- list(call=.infomap_command(call_args, 'infomap_multilayer.txt'),
+              L=fit$codelength,
+              m=max(modules$module), modules=modules,
+              infomap_ver=.infomap_version())
+  if (return_web_input) {
+    if (relax) {
+      infomap_input <- .infomap_input_lines(
+        intra[, c('layer_from', 'node_from', 'node_to', 'weight')], '*Intra'
+      )
+      if (nrow(inter)) {
+        infomap_input <- c(infomap_input, .infomap_input_lines(
+          inter[, c('layer_from', 'node_from', 'layer_to', 'weight')], '*Inter'
+        ))
+      }
+    } else {
+      infomap_input <- .infomap_input_lines(edges, '*Multilayer')
+    }
+    out$call_args <- call_args
+    out$infomap_input <- infomap_input
+  }
   class(out) <- 'infomap_multilayer'
   return(out)
 }

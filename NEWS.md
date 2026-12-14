@@ -4,6 +4,7 @@
 
 ## Changes
 * Run Infomap through the official `infomap` R package; installing a separate standalone Infomap executable is no longer required (or supported).
+* Results include a reconstructed standalone `call` and the Infomap R package version in `infomap_ver`. Set `return_web_input = TRUE` to also return web-tool `call_args` and `infomap_input` lines.
 * **Breaking change:** The Infomap execution API and options changed. The `infomap_executable`, `run_standalone`, and auxiliary-file workflow are no longer supported. Results may differ from earlier versions because the backend and Infomap version changed. This version only supports Infomap version 2.10.0 and above.
 * To continue using the standalone backend, install the last standalone-backing release:
 

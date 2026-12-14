@@ -16,6 +16,7 @@ run_infomap_multilayer(
   multilayer_relax_limit_up = NULL,
   multilayer_relax_limit_down = NULL,
   temporal_network = FALSE,
+  return_web_input = FALSE,
   ...
 )
 }
@@ -48,11 +49,33 @@ to relax to. If negative, relax to any layer. Useful for temporal networks.}
 
 \item{temporal_network}{Is this a temporal network? See details.}
 
+\item{return_web_input}{If TRUE, include the Infomap web tool arguments and
+network input in the result. Defaults to FALSE.}
+
 \item{...}{additional Infomap arguments as detailed in
 \code{infomap::Infomap()} documentation or \code{infomap::infomap_options()}.}
 }
 \value{
-An object of class \code{infomap_multilayer}
+An object of class \code{infomap_multilayer}, containing:
+  \itemize{
+  \item \code{call}: Reconstructed standalone command; it was not executed
+  by this function.
+  \item \code{L}: Map equation codelength of the network.
+  \item \code{m}: Maximum module ID among the returned positive-flow state
+  nodes. This can differ from the number of distinct IDs if IDs have gaps.
+  \item \code{modules}: Node and layer IDs, module assignments, flow and
+  available node metadata for state nodes with positive flow. Module IDs can
+  be renamed in temporal order when \code{temporal_network=TRUE}.
+  \item \code{infomap_ver}: Description and version of the \code{infomap} R package.
+  \item \code{call_args}: Infomap options for the web tool; included only
+  when \code{return_web_input=TRUE}.
+  \item \code{infomap_input}: Multilayer input file lines; included only
+  when \code{return_web_input=TRUE}.
+  }
+  To use the command or web tool, request web input and write it with
+  \code{writeLines(result$infomap_input, 'infomap_multilayer.txt')}. Options
+  referencing other files require those files separately. Matching Infomap
+  versions and settings are needed for comparable results.
 }
 \description{
 Run Infomap for multilayer networks using a \code{multilayer} class object.

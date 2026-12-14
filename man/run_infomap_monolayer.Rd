@@ -16,6 +16,7 @@ run_infomap_monolayer(
   shuff_method = NULL,
   nsim = 1000,
   verbose = TRUE,
+  return_web_input = FALSE,
   ...
 )
 }
@@ -42,11 +43,36 @@ performed?}
 
 \item{verbose}{Show progress notes}
 
+\item{return_web_input}{If TRUE, include the Infomap web tool arguments and
+network input in the result. Defaults to FALSE.}
+
 \item{...}{Named options accepted by \code{infomap::Infomap()} or
 \code{infomap::infomap_options()}.}
 }
 \value{
-An object of class \code{infomap_monolayer}.
+An object of class \code{infomap_monolayer}, containing:
+  \itemize{
+  \item \code{call}: Reconstructed standalone command for the observed network;
+  it was not executed by this function.
+  \item \code{L}: Map equation codelength of the observed network.
+  \item \code{m}: Number of top-level modules in the observed network.
+  \item \code{modules}: Node IDs, names, flow, hierarchical module paths and
+  available node metadata.
+  \item \code{edge_list}: The input network's edge list.
+  \item \code{L_sim}, \code{m_sim}: Codelengths and top-level module counts
+  for shuffled networks, or NULL when \code{signif=FALSE}.
+  \item \code{pvalue}: Fraction of shuffled codelengths smaller than the
+  observed codelength, or NULL when \code{signif=FALSE}.
+  \item \code{infomap_ver}: Description and version of the \code{infomap} R package.
+  \item \code{call_args}: Infomap options for the web tool; included only
+  when \code{return_web_input=TRUE}.
+  \item \code{infomap_input}: Input file lines for the observed network;
+  included only when \code{return_web_input=TRUE}.
+  }
+  To use the command or web tool, request web input and write it with
+  \code{writeLines(result$infomap_input, 'infomap.txt')}. Options referencing
+  other files require those files separately. Matching Infomap versions and
+  settings are needed for comparable results.
 }
 \description{
 Run Infomap for monolayer networks. Returns the value of the map equation (L)

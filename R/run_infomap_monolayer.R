@@ -25,6 +25,8 @@
 #' @param shuff_method Method to shuffle the network. See details.
 #' @param nsim How many shuffled networks to create?
 #' @param verbose Show progress notes
+#' @param return_web_input If TRUE, include the Infomap web tool arguments and
+#'   network input in the result. Defaults to FALSE.
 #' 
 #' @details This function returns the hierarchical module path in
 #'   \code{module_level1}, \code{module_level2}, and subsequent columns. The
@@ -53,7 +55,29 @@
 #'   The \code{infomap_executable} argument from versions before 3.0.0 is no
 #'   longer accepted. Use named options from the new infomap R package instead.
 #'
-#' @return An object of class \code{infomap_monolayer}.
+#' @return An object of class \code{infomap_monolayer}, containing:
+#'   \itemize{
+#'   \item \code{call}: Reconstructed standalone command for the observed network;
+#'   it was not executed by this function.
+#'   \item \code{L}: Map equation codelength of the observed network.
+#'   \item \code{m}: Number of top-level modules in the observed network.
+#'   \item \code{modules}: Node IDs, names, flow, hierarchical module paths and
+#'   available node metadata.
+#'   \item \code{edge_list}: The input network's edge list.
+#'   \item \code{L_sim}, \code{m_sim}: Codelengths and top-level module counts
+#'   for shuffled networks, or NULL when \code{signif=FALSE}.
+#'   \item \code{pvalue}: Fraction of shuffled codelengths smaller than the
+#'   observed codelength, or NULL when \code{signif=FALSE}.
+#'   \item \code{infomap_ver}: Description and version of the \code{infomap} R package.
+#'   \item \code{call_args}: Infomap options for the web tool; included only
+#'   when \code{return_web_input=TRUE}.
+#'   \item \code{infomap_input}: Input file lines for the observed network;
+#'   included only when \code{return_web_input=TRUE}.
+#'   }
+#'   To use the command or web tool, request web input and write it with
+#'   \code{writeLines(result$infomap_input, 'infomap.txt')}. Options referencing
+#'   other files require those files separately. Matching Infomap versions and
+#'   settings are needed for comparable results.
 #'
 #' @seealso \code{create_monolayer_network, monolayer, shuffle_infomap, infomap_monolayer}
 #'
@@ -74,6 +98,7 @@ run_infomap_monolayer <- function(x,
                                   shuff_method=NULL, 
                                   nsim=1000, 
                                   verbose=TRUE, 
+                                  return_web_input=FALSE,
                                   ...){
   dots <- list(...)
   .reject_standalone_arguments(dots)
@@ -107,9 +132,16 @@ run_infomap_monolayer <- function(x,
     select(node_id, node_name, flow, levels, starts_with('module_level'), everything()) %>%
     arrange(node_id)
 
-  out <- list(call=.infomap_call_description(), L=fit$codelength,
+  call_args <- .infomap_arguments(options)
+  out <- list(call=.infomap_command(call_args, 'infomap.txt'),
+              L=fit$codelength,
               m=fit$num_top_modules, modules=modules,
-              edge_list=x$edge_list, L_sim=NULL, m_sim=NULL, pvalue=NULL)
+              edge_list=x$edge_list, L_sim=NULL, m_sim=NULL, pvalue=NULL,
+              infomap_ver=.infomap_version())
+  if (return_web_input) {
+    out$call_args <- call_args
+    out$infomap_input <- .infomap_input_lines(observed$edge_list_infomap)
+  }
 
   if (signif) {
     if (is.list(shuff_method) && !is.data.frame(shuff_method)) { # If list with shuffled networks is provided.

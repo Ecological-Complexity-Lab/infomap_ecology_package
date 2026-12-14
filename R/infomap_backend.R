@@ -38,6 +38,33 @@
   infomap
 }
 
-.infomap_call_description <- function() {
+.infomap_arguments <- function(options) {
+  options <- options[!vapply(options, is.null, logical(1))]
+  args <- options$args
+  opts <- options$opts
+  options[c("args", "opts")] <- NULL
+  if (is.null(opts)) {
+    opts <- do.call(infomap::infomap_options, options)
+  } else {
+    for (name in names(options)) opts[[name]] <- options[[name]]
+  }
+  infomap::construct_args(args=args, opts=opts)
+}
+
+.infomap_input_lines <- function(edges, section=NULL) {
+  if (!nrow(edges)) return(section)
+  columns <- lapply(seq_len(ncol(edges)), function(column) {
+    values <- as.numeric(edges[[column]])
+    if (column == ncol(edges)) sprintf('%.17g', values) else sprintf('%.0f', values)
+  })
+  rows <- do.call(paste, c(columns, sep=' '))
+  unname(c(section, rows))
+}
+
+.infomap_command <- function(arguments, filename) {
+  paste(c('Infomap', filename, '.', arguments[nzchar(arguments)]), collapse=' ')
+}
+
+.infomap_version <- function() {
   paste0("infomap R package ", as.character(utils::packageVersion("infomap")))
 }
