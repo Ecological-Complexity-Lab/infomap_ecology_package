@@ -2,7 +2,7 @@
 % Please edit documentation in R/install_infomap.R
 \name{install_infomap}
 \alias{install_infomap}
-\title{Install the standalone Infomap executable}
+\title{_Deprecated:_ Installed the standalone Infomap executable}
 \usage{
 install_infomap(...)
 }
@@ -13,6 +13,7 @@ install_infomap(...)
 This function does not return.
 }
 \description{
-The standalone backend was removed in infomapecology 3.0.0. This function is
+This workflow is deprecated. The standalone Infomap backend is no longer 
+supported in infomapecology 3.0.0 and onward. This function is
 retained only to provide migration guidance to scripts from earlier versions.
 }

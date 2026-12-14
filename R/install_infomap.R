@@ -1,4 +1,4 @@
-#' Install the standalone Infomap executable
+#' _Deprecated:_ Installed the standalone Infomap executable
 #'
 #' This workflow is deprecated. The standalone Infomap backend is no longer 
 #' supported in infomapecology 3.0.0 and onward. This function is

@@ -18,7 +18,10 @@ Checks whether the official \code{infomap} R package is available.
 }
 \details{
 The \code{x} executable-path argument from versions before 3.0.0 is
-  no longer supported.
+  no longer supported. was used when stanalone Infomap was used. 
+  The \code{infomap} R package is now the only supported interface to Infomap in R. 
+  If you wish to use the standalone Infomap executable, please migrate to the \code{infomap} R package, 
+  or use the last version of \code{infomapecology} that supported the standalone executable (v2.0.3).
 }
 \examples{
 check_infomap()

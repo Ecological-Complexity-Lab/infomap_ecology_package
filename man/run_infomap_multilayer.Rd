@@ -6,37 +6,30 @@
 \usage{
 run_infomap_multilayer(
   M,
-  infomap_executable = "./Infomap",
   flow_model = NULL,
-  silent = T,
+  silent = TRUE,
   trials = 100,
   seed = NULL,
-  relax = F,
+  relax = FALSE,
   multilayer_relax_rate = 0.1,
   multilayer_relax_limit = NULL,
   multilayer_relax_limit_up = NULL,
   multilayer_relax_limit_down = NULL,
-  temporal_network = F,
-  run_standalone = T,
-  remove_auxilary_files = T,
+  temporal_network = FALSE,
   ...
 )
 }
 \arguments{
 \item{M}{An object of class \code{multilayer} (see package \code{emln} for definition).}
 
-\item{infomap_executable}{Path to the Infomap standalone file (default is
-./Infomap).}
-
 \item{flow_model}{See details in
 \href{https://www.mapequation.org/infomap/#ParamsAlgorithm}{https://www.mapequation.org/infomap/#ParamsAlgorithm}.}
 
-\item{silent}{Run in silent mode (argumnt --silent in Infomap).}
+\item{silent}{Suppress output from Infomap.}
 
-\item{trials}{Number of trials to run (argumnt -N in Infomap).}
+\item{trials}{Number of independent Infomap trials.}
 
-\item{seed}{Seed value for random number generation (argumnt --seed in
-Infomap).}
+\item{seed}{Seed value for random number generation.}
 
 \item{relax}{Should dynamics of movement between layers be fully encoded by
 interlayer edges, or should they be relaxed. See details.}
@@ -55,12 +48,8 @@ to relax to. If negative, relax to any layer. Useful for temporal networks.}
 
 \item{temporal_network}{Is this a temporal network? See details.}
 
-\item{run_standalone}{Should the function run Infomap's stand-alone file? Defaults to true. See details.}
-
-\item{remove_auxilary_files}{Should auxilary files be removed when finished running?}
-
 \item{...}{additional Infomap arguments as detailed in
-\href{https://www.mapequation.org/infomap/#Parameters}{https://www.mapequation.org/infomap/#Parameters}}
+\code{infomap::Infomap()} documentation or \code{infomap::infomap_options()}.}
 }
 \value{
 An object of class \code{infomap_multilayer}
@@ -98,10 +87,10 @@ Currently only works with two-level solutions (no modules within
   placed in temporal order of appearance. This is done with
   \code{temporal_network=T}.
   
-  \code{run_standalone}: Infomap is run as a stand-alone file. On some machines, especially Windows, it is impossible to install 
-  that file or it gives an error. In that case you can use the auxilary file produced by the function, called
-  \code{infomap_multilayer.txt} to run Infomap online, download the results and parse them back. 
-  The function will wait to parse the results.
+  Infomap runs in-process through the official \code{infomap} R package. The
+  standalone executable and online upload/download workflow from versions
+  before 3.0.0 are no longer supported. To continue using that workflow,
+  install package version 2.0.3 (GitHub tag \code{v2.0.3}).
 }
 \examples{
  # Examples are available on our website 
