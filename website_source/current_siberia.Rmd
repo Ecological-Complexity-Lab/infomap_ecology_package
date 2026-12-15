@@ -1,0 +1,75 @@
+---
+title: "Temporal host-parasite network with interlayer links"
+output:
+  html_document:
+    theme: flatly
+    toc: true
+    toc_float: true
+---
+
+This example revisits the Siberian host-parasite network described by [Pilosof et al. (2017)](https://www.nature.com/articles/s41559-017-0101), with six annual layers from 1982 to 1987. Intralayer interaction weights represent parasite individuals per host individual. Directed interlayer links represent changes in species abundance between consecutive years.
+
+## Prepare the six layers
+
+To combine bidirectional intralayer interactions with forward-directed temporal links, convert each bipartite matrix to a symmetric square matrix. The two directions have equal weights.
+
+```{r setup, message=FALSE}
+library(infomapecology)
+library(emln)
+library(dplyr)
+library(ggplot2)
+
+years <- 1982:1987
+for (year in years) data(list = paste0("siberia", year, "_matrix"), package = "infomapecology")
+data(siberia_interlayer, package = "infomapecology")
+data(siberia_nodes, package = "infomapecology")
+to_square <- function(interactions) {
+  column_count <- ncol(interactions)
+  row_count <- nrow(interactions)
+  names <- c(colnames(interactions), rownames(interactions))
+  result <- matrix(0, nrow = length(names), ncol = length(names),
+                   dimnames = list(names, names))
+  result[column_count + seq_len(row_count), seq_len(column_count)] <- interactions
+  result[seq_len(column_count), column_count + seq_len(row_count)] <- t(interactions)
+  result
+}
+layers <- lapply(years, function(year) to_square(get(paste0("siberia", year, "_matrix"))))
+layer_attributes <- data.frame(layer_id = 1:6, layer_name = as.character(years))
+```
+
+## Run Infomap with explicit interlayer links
+
+```{r run, message=FALSE, warning=FALSE}
+network <- create_multilayer_network(
+  layers, layer_attributes = layer_attributes,
+  interlayer_links = siberia_interlayer, bipartite = FALSE, directed = TRUE,
+  physical_node_attributes = siberia_nodes
+)
+result <- run_infomap_multilayer(
+  network, relax = FALSE, flow_model = "directed", silent = TRUE,
+  trials = 100, seed = 497294, temporal_network = TRUE
+)
+result$L
+result$m
+head(result$modules)
+```
+
+With `relax = FALSE`, movement between layers is determined by the specified interlayer links. Each result row describes a physical node in a layer. Temporal module IDs are reordered by first appearance.
+
+## Persistence and movements between modules
+
+```{r persistence, fig.width=8, fig.height=5, message=FALSE, warning=FALSE}
+result$modules %>% group_by(module) %>%
+  summarise(first = min(layer_id), last = max(layer_id), .groups = "drop") %>%
+  mutate(persistence = last - first + 1) %>% count(persistence)
+plot_multilayer_modules(result, type = "rectangle", color_modules = TRUE) +
+  scale_x_continuous(breaks = 1:6, labels = years) + theme_bw()
+```
+
+Persistence here spans the first to last layer in which a module appears; it does not assert that the module is present in every intermediate layer.
+
+```{r alluvial, fig.width=8, fig.height=5, message=FALSE, warning=FALSE}
+plot_multilayer_alluvial(result, module_labels = FALSE) +
+  scale_x_continuous(breaks = 1:6, labels = years) +
+  labs(y = "Number of species") + theme_bw() + theme(legend.position = "none")
+```

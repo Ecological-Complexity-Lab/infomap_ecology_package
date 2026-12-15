@@ -1,0 +1,21 @@
+---
+title: "Legacy documentation: version 2.0.3"
+output:
+  html_document:
+    theme: flatly
+    toc: true
+---
+
+These are the original tutorials and saved results for the standalone Infomap workflow in infomapecology 2.0.3 and earlier. They are retained for readers reproducing earlier analyses; their code is not compatible with infomapecology 3.0.0. To install the older package, see the [installation instructions](installation.html#earlier-versions).
+
+This legacy site also presents the exact examples from the paper, with their original code and saved results.
+
+* [Bipartite plant-pollinator network](bipartite.html)
+* [Hierarchical food webs](monolayer_heirarchical.html)
+* [Node attributes](monolayer_node_attributes.html)
+* [Flow models](flows.html)
+* [Hypothesis testing](hypothesis_test.html)
+* [Temporal relaxation](multilayer_relax_emln.html)
+* [Temporal interlayer links](multilayer_interlayer_emln.html)
+
+Use the version selector to return to the current site.

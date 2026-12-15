@@ -1,0 +1,63 @@
+---
+title: "Comparing flow models"
+output:
+  html_document:
+    theme: flatly
+    toc: true
+    toc_float: true
+---
+
+## Data
+
+This example uses the weighted directed pollen-transfer network of Tur et al. (2016), [Evaluating the effects of pollinator-mediated interactions using pollen transfer networks](https://onlinelibrary.wiley.com/doi/abs/10.1111/ele.12594). As in the original example, we use the observations at altitude 2000, average transfers between each donor and receptor, remove the original singleton rows, and exclude self-links.
+
+```{r setup, message=FALSE}
+library(infomapecology)
+library(emln)
+library(dplyr)
+
+data(tur2016, package = "infomapecology")
+pollen <- tur2016 %>%
+  filter(altitude == 2000) %>%
+  group_by(donor, receptor) %>%
+  summarise(weight = mean(total), .groups = "drop") %>%
+  rename(from = donor, to = receptor) %>%
+  slice(-c(10, 13, 28)) %>%
+  filter(from != to)
+
+network <- create_monolayer_network(pollen, directed = TRUE, bipartite = FALSE)
+```
+
+## Compare directed and raw flow
+
+The `directed` model derives flow from directed link weights using teleportation. The `rawdir` model treats the weights as flow rather than constraints on flow. Which interpretation is appropriate depends on what the weights measure.
+
+```{r run}
+directed <- run_infomap_monolayer(
+  network, flow_model = "directed", silent = TRUE, verbose = FALSE,
+  trials = 100, two_level = TRUE, seed = 200952
+)
+raw <- run_infomap_monolayer(
+  network, flow_model = "rawdir", silent = TRUE, verbose = FALSE,
+  trials = 100, two_level = TRUE, seed = 200952
+)
+c(directed = directed$L, rawdir = raw$L)
+c(directed = directed$m, rawdir = raw$m)
+```
+
+## Compare partitions
+
+Join by node ID before building the contingency table. Normalized mutual information (NMI) measures similarity between the two partitions; module labels themselves need not match.
+
+```{r compare}
+assignments <- inner_join(
+  directed$modules %>% select(node_id, directed = module_level1),
+  raw$modules %>% select(node_id, rawdir = module_level1),
+  by = "node_id"
+) %>% filter(!is.na(directed), !is.na(rawdir))
+contingency <- table(assignments$directed, assignments$rawdir)
+contingency
+NMI(contingency)
+```
+
+These are different models of movement, so their codelengths and modules need to be interpreted in the context of their flow assumptions. Results may differ from the standalone example if the Infomap version changes.

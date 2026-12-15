@@ -1,0 +1,40 @@
+---
+title: "Bipartite plant-pollinator network"
+output:
+  html_document:
+    theme: flatly
+    toc: true
+    toc_float: true
+---
+
+The original paper example uses the Memmott plant-pollinator network from the `bipartite` R package. Interactions are weighted; columns and rows represent the two sets of species.
+
+```{r setup, message=FALSE}
+library(infomapecology)
+library(emln)
+data(memmott1999, package = "bipartite")
+network <- create_monolayer_network(
+  unclass(memmott1999), bipartite = TRUE, directed = FALSE,
+  group_names = c("animals", "plants")
+)
+```
+
+## Detect and visualize modules
+
+```{r run}
+result <- run_infomap_monolayer(
+  network, flow_model = "undirected", two_level = TRUE,
+  silent = TRUE, verbose = FALSE, trials = 20, seed = 123
+)
+result$L
+result$m
+head(result$modules)
+```
+
+The modular matrix colors interactions by module; interactions joining different modules are gray.
+
+```{r plot, fig.width=8, fig.height=6}
+plot_modular_matrix(result)
+```
+
+For hierarchical partitions or exporting input for the web tool, see [Monolayer networks](current_monolayer.html). For comparisons against shuffled versions of this network, see [Testing against shuffled networks](current_hypothesis_test.html).

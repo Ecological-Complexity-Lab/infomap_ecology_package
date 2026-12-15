@@ -1,0 +1,96 @@
+---
+title: "Hierarchical food webs"
+output:
+  html_document:
+    theme: flatly
+    toc: true
+    toc_float: true
+---
+
+This page revisits the original directed food-web examples using the current Infomap R backend. A hierarchical run allows modules within modules; a two-level run finds a flat partition.
+
+```{r setup, message=FALSE}
+library(infomapecology)
+library(emln)
+library(dplyr)
+library(ggplot2)
+```
+
+## Kongsfjorden food web
+
+The Kongsfjorden food web is described by [Ute et al. (2011)](https://www.sciencedirect.com/science/article/pii/B9780123864758000058). The original analysis uses directed consumer-to-resource links and includes species attributes.
+
+```{r kongsfjorden, message=FALSE, warning=FALSE}
+data(kongsfjorden_nodes, package = "infomapecology")
+data(kongsfjorden_links, package = "infomapecology")
+nodes <- kongsfjorden_nodes %>%
+  select(node_name = Species, node_id_original = NodeID, everything())
+interactions <- kongsfjorden_links %>%
+  select(from = consumer, to = resource) %>%
+  mutate(across(where(is.factor), as.character), weight = 1)
+network <- create_monolayer_network(
+  interactions, directed = TRUE, bipartite = FALSE, node_metadata = nodes
+)
+kongsfjorden <- run_infomap_monolayer(
+  network, flow_model = "directed", two_level = FALSE,
+  trials = 100, seed = 123, silent = TRUE, verbose = FALSE
+)
+kongsfjorden$L
+kongsfjorden$m
+head(kongsfjorden$modules)
+```
+
+The first path component identifies a top-level module; further columns describe the returned path. Paths may have different depths, and missing entries are `NA`. Node metadata, including feeding type and habitat, is retained when available.
+
+## Otago: flat and hierarchical partitions
+
+The [Otago food web](https://esajournals.onlinelibrary.wiley.com/doi/abs/10.1890/11-0371.1) contains predation links and organismal group metadata. We retain stage 1 species and predation links, as in the original example.
+
+```{r otago-data, message=FALSE, warning=FALSE}
+data(otago_nodes, package = "infomapecology")
+data(otago_links, package = "infomapecology")
+otago_species <- otago_nodes %>%
+  filter(StageID == 1) %>%
+  select(node_name = WorkingName, node_id_original = NodeID, everything())
+anyDuplicated(otago_species$node_name)
+otago_edges <- otago_links %>%
+  filter(LinkType == "Predation", ConsumerSpecies.StageID == 1,
+         ResourceSpecies.StageID == 1) %>%
+  select(from = ResourceNodeID, to = ConsumerNodeID) %>%
+  left_join(otago_species, by = c("from" = "node_id_original")) %>%
+  select(from, node_name, to) %>%
+  left_join(otago_species, by = c("to" = "node_id_original")) %>%
+  select(from = node_name.x, to = node_name.y) %>% mutate(weight = 1)
+otago <- create_monolayer_network(
+  otago_edges, directed = TRUE, bipartite = FALSE, node_metadata = otago_species
+)
+```
+
+```{r otago-run}
+flat <- run_infomap_monolayer(
+  otago, flow_model = "directed", two_level = TRUE, trials = 100,
+  seed = 123, silent = TRUE, verbose = FALSE
+)
+hierarchical <- run_infomap_monolayer(
+  otago, flow_model = "directed", two_level = FALSE, trials = 100,
+  seed = 123, silent = TRUE, verbose = FALSE
+)
+data.frame(partition = c("two-level", "hierarchical"),
+           codelength = c(flat$L, hierarchical$L),
+           top_modules = c(flat$m, hierarchical$m))
+```
+
+```{r otago-plots, fig.width=8, fig.height=5}
+plot_groups <- function(result) {
+  result$modules %>%
+    filter(!is.na(module_level1), !is.na(OrganismalGroup)) %>%
+    count(module_level1, OrganismalGroup, name = "species") %>%
+    ggplot(aes(x = module_level1, y = OrganismalGroup, size = species)) +
+    geom_point() + labs(x = "Top-level module", y = "Organismal group") +
+    theme_bw()
+}
+plot_groups(flat)
+plot_groups(hierarchical)
+```
+
+See also the [Otago metadata-encoding analysis](current_node_attributes.html), which uses organismal groups as part of the objective rather than only displaying them.

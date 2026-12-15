@@ -1,0 +1,88 @@
+---
+title: "Monolayer networks"
+output:
+  html_document:
+    theme: flatly
+    toc: true
+    toc_float: true
+---
+
+This guide uses infomapecology 3.0.0 or later. Infomap runs through the R package; no standalone executable is needed.
+
+## A bipartite network
+
+The rows and columns represent two sets of species. Cell values are interaction weights.
+
+```{r setup, message=FALSE}
+library(infomapecology)
+library(emln)
+
+interactions <- matrix(
+  c(3, 2, 0, 0,
+    2, 3, 0, 0,
+    0, 0, 3, 2,
+    0, 0, 2, 3),
+  nrow = 4, byrow = TRUE,
+  dimnames = list(paste0("plant", 1:4), paste0("pollinator", 1:4))
+)
+network <- create_monolayer_network(
+  interactions, bipartite = TRUE, directed = FALSE,
+  group_names = c("pollinators", "plants")
+)
+```
+
+## Run Infomap
+
+Choose a flow model that matches the network. The seed and number of trials make the analysis settings explicit.
+
+```{r run}
+result <- run_infomap_monolayer(
+  network, flow_model = "undirected", trials = 20,
+  seed = 123, silent = TRUE, verbose = FALSE
+)
+result$L
+result$m
+result$modules
+```
+
+`L` is the map equation codelength, `m` is the number of top-level modules, and `modules` includes node names, flow, and module assignments. `infomap_ver` records the R package version.
+
+```{r plot, fig.width=6, fig.height=5}
+plot_modular_matrix(result)
+```
+
+## Hierarchical modules
+
+Set `two_level = FALSE` to allow modules within modules. Module paths are returned in `module_level1`, `module_level2`, and subsequent columns.
+
+```{r hierarchy}
+hierarchical <- run_infomap_monolayer(
+  network, flow_model = "undirected", two_level = FALSE,
+  trials = 20, seed = 123, silent = TRUE, verbose = FALSE
+)
+hierarchical$modules
+```
+
+The columns describe the hierarchy returned for each node. A particular network may not produce nested modules.
+
+## Use the Infomap web tool
+
+Request the network input and options explicitly. The command in `call` is reconstructed for reference; it was not executed by infomapecology.
+
+```{r web}
+web_result <- run_infomap_monolayer(
+  network, flow_model = "undirected", trials = 20, seed = 123,
+  silent = TRUE, verbose = FALSE, return_web_input = TRUE
+)
+web_result$call
+web_result$call_args
+head(web_result$infomap_input)
+```
+
+To upload the network, write the input to a file:
+
+```r
+writeLines(web_result$infomap_input, "infomap.txt")
+```
+
+Use `web_result$call_args` as the options in the [Infomap web tool](https://www.mapequation.org/infomap/). Options referring to other files require those files separately; versions and settings can affect results.

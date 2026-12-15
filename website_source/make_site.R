@@ -1,21 +1,23 @@
-#devtools::install_github('Ecological-Complexity-Lab/infomap_ecology_package', force=T)
-library(infomapecology)
-remotes::install_github("rlesur/klippy")
+## Run from the repository root with: Rscript website_source/make_site.R
+## This rebuilds the current site pages in docs/ and reruns their R analyses.
+## Archived legacy tutorial HTML is not rerendered; only its version-navigation
+## script is refreshed, preserving the original code and saved results.
 
-#setwd("/Users/shai/GitHub/ecomplab/emln_package")
-# setwd("~/GitHub/infomap_ecology_package")
+if (requireNamespace("pkgload", quietly = TRUE)) {
+  pkgload::load_all(".", quiet = TRUE)
+} else {
+  library(infomapecology)
+}
 
-# Make the website
-rmarkdown::render_site(input = 'website_source')
-
-#rmarkdown::render("website_source/monolayer/bipartite.Rmd", output_format = "html_document", output_dir = "website_source/docs/monolayer/")
-#rmarkdown::render("website_source/monolayer/monolayer_heirarchical.Rmd", output_format = "html_document", output_dir = "website_source/docs/monolayer/")
-
-
-
-# Remove unnecesary files
-unlink('docs/', recursive = TRUE, force = FALSE)
-file.copy('website_source/docs/', '.', recursive = T)
-unlink('docs/Infomap')
-unlink('website_source/analysis_example_files/', recursive = TRUE, force = FALSE)
-unlink('website_source/docs/', recursive = TRUE, force = FALSE)
+pages <- c(
+  "index", "installation", "about", "legacy",
+  "current_monolayer", "current_bipartite", "current_hierarchical",
+  "current_node_attributes", "current_flows", "current_hypothesis_test",
+  "current_multilayer", "current_relaxation", "current_siberia"
+)
+for (page in pages) {
+  message("Rendering ", page)
+  rmarkdown::render(file.path("website_source", paste0(page, ".Rmd")),
+                    output_dir = "docs", quiet = TRUE)
+}
+source("website_source/add_version_navigation.R")

@@ -1,0 +1,133 @@
+---
+title: "Testing against shuffled networks"
+output:
+  html_document:
+    theme: flatly
+    toc: true
+    toc_float: true
+---
+
+This example compares the observed map equation codelength to codelengths from shuffled bipartite networks. Choose a null model that is appropriate for the ecological question; available methods are described in `?vegan::commsim`.
+
+## Create a network
+
+```{r setup, message=FALSE}
+library(infomapecology)
+library(emln)
+
+interactions <- matrix(
+  c(1, 1, 0, 0,
+    1, 1, 0, 0,
+    0, 0, 1, 1,
+    0, 0, 1, 1),
+  nrow = 4, byrow = TRUE,
+  dimnames = list(paste0("plant", 1:4), paste0("pollinator", 1:4))
+)
+network <- create_monolayer_network(
+  interactions, bipartite = TRUE, directed = FALSE
+)
+```
+
+## Compare with a null model
+
+`set.seed()` controls the R-side shuffling; the `seed` argument controls Infomap. This small number of simulations keeps the example quick. Increase `nsim` for an actual analysis.
+
+```{r significance}
+set.seed(42)
+result <- run_infomap_monolayer(
+  network, flow_model = "undirected", silent = TRUE, verbose = FALSE,
+  trials = 10, seed = 123, signif = TRUE, shuff_method = "r00", nsim = 20
+)
+result$L
+result$L_sim
+result$m_sim
+result$pvalue
+```
+
+The reported p-value is the fraction of shuffled networks with codelength strictly smaller than the observed codelength. A reported value of zero means none of the simulations were smaller, not that the true probability is zero. Its resolution depends on the number of simulations.
+
+```{r plot, fig.width=6, fig.height=4, message=FALSE, warning=FALSE}
+plots <- plot_signif(result, plotit = FALSE)
+plots$L_plot
+```
+
+For shuffle methods requiring additional parameters such as burn-in, create the shuffled link lists first with `shuffle_infomap()` and pass that list to `shuff_method`. The `...` arguments of `run_infomap_monolayer()` are passed to Infomap, not to the shuffling method.
+
+## The Memmott plant-pollinator network
+
+The original paper example uses the Memmott dataset from `bipartite`. Here we run both the built-in `r00` null model and the sequential `curveball` method with an explicit burn-in.
+
+```{r memmott, message=FALSE, warning=FALSE}
+data(memmott1999, package = "bipartite")
+memmott <- create_monolayer_network(
+  unclass(memmott1999), bipartite = TRUE, directed = FALSE,
+  group_names = c("animals", "plants")
+)
+set.seed(42)
+memmott_r00 <- run_infomap_monolayer(
+  memmott, flow_model = "undirected", silent = TRUE, verbose = FALSE,
+  trials = 20, seed = 123, signif = TRUE, shuff_method = "r00", nsim = 10
+)
+set.seed(42)
+shuffled <- shuffle_infomap(memmott, shuff_method = "curveball", nsim = 10, burnin = 2000)
+memmott_curveball <- run_infomap_monolayer(
+  memmott, flow_model = "undirected", silent = TRUE, verbose = FALSE,
+  trials = 20, seed = 123, signif = TRUE, shuff_method = shuffled
+)
+c(r00 = memmott_r00$pvalue, curveball = memmott_curveball$pvalue)
+```
+
+```{r memmott-plots, fig.width=8, fig.height=4, message=FALSE, warning=FALSE}
+plots <- plot_signif(memmott_curveball, plotit = FALSE)
+cowplot::plot_grid(plots$L_plot, plots$m_plot)
+```
+
+## A custom randomization for the Tur pollen network
+
+The original custom method separately permutes weights above and below the diagonal, leaving diagonal entries unchanged. This preserves the distribution in each triangle; it does not preserve each node's degree or strength. Select a null model based on the ecological hypothesis.
+
+```{r custom-setup, message=FALSE}
+library(dplyr)
+data(tur2016, package = "infomapecology")
+pollen <- tur2016 %>% filter(altitude == 2000) %>%
+  group_by(donor, receptor) %>% summarise(weight = mean(total), .groups = "drop") %>%
+  rename(from = donor, to = receptor) %>% slice(-c(10, 13, 28)) %>%
+  filter(from != to)
+tur <- create_monolayer_network(pollen, directed = TRUE, bipartite = FALSE)
+shuffle_tur <- function(network) {
+  matrix <- network$mat
+  shuffled <- matrix
+  shuffled[lower.tri(shuffled)] <- sample(matrix[lower.tri(matrix)])
+  shuffled[upper.tri(shuffled)] <- sample(matrix[upper.tri(matrix)])
+  shuffled
+}
+```
+
+Convert each shuffled matrix to a link list using the observed network's node IDs. In this `emln` adjacency matrix, columns are sources and rows are targets. Preserving the observed IDs also matters when shuffled networks have isolated nodes.
+
+```{r custom-run, message=FALSE, warning=FALSE}
+set.seed(42)
+shuffled_tur <- lapply(seq_len(100), function(index) {
+  shuffled_matrix <- shuffle_tur(tur)
+  positions <- which(shuffled_matrix != 0, arr.ind = TRUE)
+  data.frame(
+    from = tur$nodes$node_id[match(colnames(shuffled_matrix)[positions[, 2]], tur$nodes$node_name)],
+    to = tur$nodes$node_id[match(rownames(shuffled_matrix)[positions[, 1]], tur$nodes$node_name)],
+    weight = shuffled_matrix[positions]
+  )
+})
+stopifnot(!any(vapply(shuffled_tur, anyNA, logical(1))))
+tur_result <- run_infomap_monolayer(
+  tur, flow_model = "rawdir", silent = TRUE, verbose = FALSE,
+  trials = 100, two_level = TRUE, seed = 200952,
+  signif = TRUE, shuff_method = shuffled_tur
+)
+tur_result$pvalue
+```
+
+```{r custom-plot, fig.width=8, fig.height=4, message=FALSE, warning=FALSE}
+plots <- plot_signif(tur_result, plotit = FALSE)
+cowplot::plot_grid(plots$L_plot, plots$m_plot)
+```
+
+This example uses 100 simulations, as in the original tutorial. Increase the number when estimating a tail probability, and retain the same randomization and Infomap settings when reproducing an analysis.

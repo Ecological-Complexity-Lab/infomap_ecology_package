@@ -8,26 +8,34 @@ navbar:
     - text: "Installation"
       href: installation.html
     - text: "Monolayer"
-      #href: monolayer/index.html
       menu:
-        - text: "Bipartite monolayer network example"
-          href: bipartite.html
-        - text: "Monolayer directed network with hierarchical structure"
-          href: monolayer_heirarchical.html  
-        - text: "Monolayer directed network with node attributes"
-          href: monolayer_node_attributes.html
+        - text: "Getting started"
+          href: current_monolayer.html
+        - text: "Plant-pollinator network"
+          href: current_bipartite.html
+        - text: "Hierarchical food webs"
+          href: current_hierarchical.html
+        - text: "Node attributes"
+          href: current_node_attributes.html
     - text: "Multilayer"
       menu:
-       - text: "Temporal multilayer network with global relax rates"
-         href: multilayer_relax_emln.html
-       - text: "Temporal multilayer network with interlayer edges"
-         href: multilayer_interlayer_emln.html
+        - text: "Getting started"
+          href: current_multilayer.html
+        - text: "Relaxation sensitivity"
+          href: current_relaxation.html
+        - text: "Temporal host-parasite network"
+          href: current_siberia.html
     - text: "Flow models"
-      href: flows.html
+      href: current_flows.html
     - text: "Hypothesis testing"
-      href: hypothesis_test.html
+      href: current_hypothesis_test.html
     - text: "About"
       href: about.html
+  right:
+    - text: "Version: Current"
+      menu:
+        - text: "Legacy 2.0.3"
+          href: legacy.html
    
 logo:
   image: ecompab.png

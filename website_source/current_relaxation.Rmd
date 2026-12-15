@@ -1,0 +1,48 @@
+---
+title: "Sensitivity to multilayer relaxation"
+output:
+  html_document:
+    theme: flatly
+    toc: true
+    toc_float: true
+---
+
+This analysis revisits EMLN network 65, a temporal plant-pollinator network with six layers. It varies the interlayer relaxation rate and records how the number of modules changes. The example uses the same rate sequence, trial count and seed as the original tutorial.
+
+## Load the network
+
+The EMLN loader expects its description table and the named dataset to be available in the R session. Both are distributed with `emln`.
+
+```{r setup, message=FALSE}
+library(infomapecology)
+library(emln)
+library(ggplot2)
+data(descriptions, package = "emln")
+data(emln65_temporal_chacoff_2020, package = "emln")
+network <- load_emln(65)
+network$layers
+```
+
+## Vary the relaxation rate
+
+`multilayer_relax_limit_up = 1` allows relaxation to the next layer; `multilayer_relax_limit_down = 0` prevents relaxation to earlier layers. These settings encode a temporal direction and should be chosen to match the study question.
+
+```{r sensitivity, message=FALSE, warning=FALSE}
+rates <- seq(0.001, 1, by = 0.0999)
+results <- data.frame(relax_rate = rates, module_count = NA_integer_)
+for (index in seq_along(rates)) {
+  fit <- run_infomap_multilayer(
+    network, relax = TRUE, silent = TRUE, trials = 50, seed = 497294,
+    multilayer_relax_rate = rates[index],
+    multilayer_relax_limit_up = 1, multilayer_relax_limit_down = 0,
+    temporal_network = TRUE
+  )
+  results$module_count[index] <- fit$m
+}
+results
+ggplot(results, aes(x = relax_rate, y = module_count)) +
+  geom_line() + geom_point() +
+  labs(x = "Relaxation rate", y = "Number of modules") + theme_bw()
+```
+
+The number of modules is a sensitivity summary, not a significance test. Different relaxation rates encode different assumptions about movement between layers.

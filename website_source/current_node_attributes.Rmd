@@ -1,0 +1,102 @@
+---
+title: "Node attributes in the Otago food web"
+output:
+  html_document:
+    theme: flatly
+    toc: true
+    toc_float: true
+---
+
+This analysis uses the directed intertidal food web of [Mouritsen et al. (2011)](https://esajournals.onlinelibrary.wiley.com/doi/abs/10.1890/11-0371.1). We compare modules obtained without attribute encoding and with two metadata rates. Metadata encoding changes the map equation objective; attaching node attributes for display alone does not.
+
+## Prepare the network
+
+As in the original analysis, retain stage 1 species and predation links between them. The resource points to the consumer.
+
+```{r setup, message=FALSE, warning=FALSE}
+library(infomapecology)
+library(emln)
+library(dplyr)
+library(ggplot2)
+
+data(otago_nodes, package = "infomapecology")
+data(otago_links, package = "infomapecology")
+nodes <- otago_nodes %>%
+  filter(StageID == 1) %>%
+  select(node_name = WorkingName, node_id_original = NodeID, everything())
+links <- otago_links %>%
+  filter(LinkType == "Predation", ConsumerSpecies.StageID == 1,
+         ResourceSpecies.StageID == 1) %>%
+  select(from = ResourceNodeID, to = ConsumerNodeID) %>%
+  left_join(nodes, by = c("from" = "node_id_original")) %>%
+  select(from, node_name, to) %>%
+  left_join(nodes, by = c("to" = "node_id_original")) %>%
+  select(from = node_name.x, to = node_name.y) %>%
+  mutate(weight = 1)
+network <- create_monolayer_network(
+  links, directed = TRUE, bipartite = FALSE, node_metadata = nodes
+)
+```
+
+## Encode organismal groups
+
+Infomap accepts a metadata file mapping its numerical node IDs to categorical IDs. The file must be accessible during the run, and its path must not contain spaces. Keep a copy if you need to repeat the run later.
+
+```{r metadata, message=FALSE}
+groups <- nodes %>% distinct(OrganismalGroup) %>% mutate(attribute_id = row_number())
+metadata <- network$nodes %>%
+  distinct(node_id, OrganismalGroup) %>%
+  left_join(groups, by = "OrganismalGroup") %>%
+  select(node_id, attribute_id)
+metadata_file <- tempfile(fileext = ".txt")
+write.table(metadata, metadata_file, row.names = FALSE, col.names = FALSE, quote = FALSE)
+head(metadata)
+```
+
+## Compare metadata rates
+
+Use the named Infomap options `meta_data` and `meta_data_rate`. The three runs use the same flow model, number of trials, and seed as the original example.
+
+```{r runs}
+baseline <- run_infomap_monolayer(
+  network, flow_model = "directed", silent = TRUE, verbose = FALSE,
+  trials = 5, seed = 200952, two_level = TRUE
+)
+rate_09 <- run_infomap_monolayer(
+  network, flow_model = "directed", silent = TRUE, verbose = FALSE,
+  trials = 5, seed = 200952, two_level = TRUE,
+  meta_data = metadata_file, meta_data_rate = 0.9
+)
+rate_13 <- run_infomap_monolayer(
+  network, flow_model = "directed", silent = TRUE, verbose = FALSE,
+  trials = 5, seed = 200952, two_level = TRUE,
+  meta_data = metadata_file, meta_data_rate = 1.3
+)
+data.frame(rate = c(0, 0.9, 1.3),
+           codelength = c(baseline$L, rate_09$L, rate_13$L),
+           modules = c(baseline$m, rate_09$m, rate_13$m))
+```
+
+Codelengths at different metadata rates represent different objectives and should not be ranked as if they were the same objective.
+
+## Compare module composition
+
+```{r compare, fig.width=8, fig.height=5}
+group_counts <- function(result, rate) {
+  result$modules %>%
+    filter(!is.na(module_level1)) %>%
+    group_by(module_level1) %>%
+    summarise(groups = n_distinct(OrganismalGroup), .groups = "drop") %>%
+    mutate(rate = rate)
+}
+composition <- bind_rows(group_counts(baseline, "0"),
+                         group_counts(rate_09, "0.9"),
+                         group_counts(rate_13, "1.3")) %>%
+  count(rate, groups, name = "modules")
+composition
+ggplot(composition, aes(x = groups, y = modules, fill = rate)) +
+  geom_col(position = "dodge", colour = "black") +
+  labs(x = "Number of organismal groups", y = "Number of modules",
+       fill = "Metadata rate") + theme_bw()
+unlink(metadata_file)
+```
