@@ -2,6 +2,7 @@
 ^\.Rproj\.user$
 docs/
 code_from_paper/
+^compare_test$
 ^Infomap
 ^mylist.txt$
 ^\.positai$
