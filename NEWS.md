@@ -1,6 +1,6 @@
 # *News*
 
-# infomap_ecology_package 3.0.0 (2026-12-18)
+# infomap_ecology_package 3.0.0 (2026-12-16)
 
 ## Changes
 * Convert Infomap usage to be through the official `infomap` R package; installing a separate standalone Infomap executable is no longer required nor supported.
