@@ -30,5 +30,6 @@ Imports:
   infomap (>= 2.10.1)
 Suggests:
   bipartite
+Additional_repositories: https://mapequation.r-universe.dev
 Comment: Infomap is run through the official infomap R package; the standalone executable backend is not supported in version 3.0.0 and later. Using the infomap R package allows support only for Infomap version 2.10.0 and above.
 Config/roxygen2/version: 8.1.2
